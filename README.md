@@ -26,7 +26,7 @@ The shutter enables at 85/100 and checks the exact captured frame again. Open th
 ## Limits and privacy
 
 - This is a visual heuristic, not OCR. A grayscale histogram split, connected components and a simplified convex hull locate the page. Interior edge strength, detail density, brightness and frame coverage estimate quality. Patterned objects can pass. Sparse text, shadows, long receipts and low contrast can prevent capture. Always check the saved image.
-- The preview is analyzed twice per second at up to 480 pixels on its longer side. Saved JPEGs use the visible crop of the browser camera stream. No overlays are burned in.
+- The preview is analyzed about 3.5 times per second at up to 480 pixels on its longer side. Saved JPEGs use the visible crop of the browser camera stream. No overlays are burned in.
 - IndexedDB holds JPEGs and thumbnails in this browser on this device. Other code served on the same origin shares that storage boundary. Private browsing, clearing site data or storage eviction can remove photos. Download important files separately.
 
 ## Development

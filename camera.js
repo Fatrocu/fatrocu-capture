@@ -108,7 +108,7 @@ start.onclick=async()=>{
     // Keep sensor permission prompts separate from the camera prompt.
     if (window.DeviceOrientationEvent?.requestPermission) level.querySelector('b').textContent='Enable tilt'
     else sensor()
-    timer=setInterval(inspect,500)
+    timer=setInterval(inspect,Math.round(1000/3.5))
     inspect()
   } catch (e) {
     if (id!==session) return
