@@ -1,0 +1,49 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#b7fc76;--line:#ffffff35;font:16px system-ui,-apple-system,sans-serif;color:#f6f7f6;background:#050607}
+body,h1,p{margin:0}
+body{overscroll-behavior:none}
+main{margin:auto;max-width:680px;height:100vh;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;background:#0c0e10}
+button,a{color:inherit;background:none;border:none;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border-radius:50%}
+button:active:enabled{transform:scale(.95)}
+button[aria-pressed=true]{color:var(--lime)}
+[hidden]{display:none!important}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px}
+header,footer,.brand,#start,#level,#status{display:flex;align-items:center}
+header{padding:0 4%;height:clamp(52px,8dvh,78px);flex:none}
+.brand{margin-right:auto;font-weight:700;letter-spacing:-.7px;font-size:19px}
+.brand span{margin-left:5px;font-weight:400;color:#c0c4c6}
+.brand svg{margin-right:10px;color:var(--lime);stroke-width:2.5}
+#finder{flex:1;position:relative;isolation:isolate;overflow:hidden;min-height:0;perspective:660px;background:radial-gradient(ellipse at 50% 33%,#27332e,#171b1d 55%,#111315)}
+video,#overlay,#grid,#welcome{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:cover;visibility:hidden}
+.live video{visibility:visible}
+#grid{opacity:.35;background:linear-gradient(to right,transparent calc(100% - 1px),var(--line) 0) 0 0/33.3333% 100%,linear-gradient(transparent calc(100% - 1px),var(--line) 0) 0 0/100% 33.3333%;pointer-events:none;transition:transform .12s}
+.live #grid{opacity:1;--line:#ffffff80}
+#outline{stroke:var(--quality);fill:var(--quality);fill-opacity:.09;stroke-width:3;vector-effect:non-scaling-stroke}
+#level,#status{position:absolute;left:50%;translate:-50%;background:#080a0ddd;backdrop-filter:blur(10px);border-radius:24px;font-variant-numeric:tabular-nums}
+#level{top:14px;padding:0 14px;gap:9px;font-size:15px;min-width:94px;justify-content:center}
+#level i{width:19px;height:2px;background:currentColor;transform:rotate(var(--roll,0deg))}
+#status{bottom:16px;padding:11px 16px;max-width:96%;width:max-content;gap:10px;font-size:14px}
+#score{color:var(--quality);border-right:1px solid #ffffff50;padding-right:10px}
+#welcome{flex-direction:column;display:flex;align-items:center;justify-content:center;text-align:center;overflow:auto}
+.sample{width:min(54%,230px);height:auto;max-height:38%;margin-bottom:clamp(12px,3dvh,32px);filter:drop-shadow(0 10px 15px #0004)}
+h1{font-size:clamp(23px,6vw,30px);letter-spacing:-1px;font-weight:650}
+p{color:#bac2c0;font-size:15px;line-height:1.5;margin-top:10px;max-width:34ch}
+#start{margin-top:clamp(14px,3dvh,26px);padding:0 23px;min-height:50px;background:var(--lime);color:#11180d;font-weight:650;gap:12px;border-radius:40px}
+#start svg{width:20px}
+footer{flex:none;justify-content:space-between;padding:0 10%;height:clamp(100px,16dvh,150px)}
+#gallery,#toggle{width:48px;height:48px;background:#202326}
+#gallery{border-radius:14px;border:1px solid #ffffff29;background-size:cover;background-position:center}
+#snap{width:78px;height:78px;background:white;border:4px solid white;box-shadow:inset 0 0 0 4px #0c0e10}
+#snap:disabled{border-color:#63676a;cursor:default}
+#snap:enabled{border-color:var(--lime)}
+dialog{border:1px solid #ffffff24;background:#171a1c;color:inherit;border-radius:24px;padding:22px;width:min(92%,420px)}
+dialog::backdrop{background:#000b}
+.close{float:right;font-size:28px;background:#292c30}
+h2{margin:6px 0 20px;letter-spacing:-.7px}
+@media(orientation:landscape) and (max-height:550px){
+ main{max-width:none;display:grid;grid-template-columns:1fr 102px;grid-template-rows:46px 1fr;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+ footer{grid-column:2;grid-row:1/3;height:auto;flex-direction:column-reverse;padding:15px 0}
+ header{height:46px}.sample{display:none}#level{top:5px}#status{bottom:5px}
+}
