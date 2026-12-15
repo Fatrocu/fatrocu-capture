@@ -47,3 +47,11 @@ h2{margin:6px 0 20px;letter-spacing:-.7px}
  footer{grid-column:2;grid-row:1/3;height:auto;flex-direction:column-reverse;padding:15px 0}
  header{height:46px}.sample{display:none}#level{top:5px}#status{bottom:5px}
 }
+#album,#photo{width:min(96%,620px);max-height:92dvh}
+#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;clear:both}
+#photos img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+#photos button{border-radius:10px}
+#photo img{clear:both;display:block;width:100%;max-height:60dvh;object-fit:contain}
+.actions{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+#download{color:var(--lime);text-decoration:none;padding:10px}
+#remove{color:#ff938a;padding:10px}
