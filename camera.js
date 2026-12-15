@@ -37,8 +37,7 @@ async function sensor() {
   const label=level.querySelector('b')
   try {
     if (!window.DeviceOrientationEvent) throw Error()
-    if (DeviceOrientationEvent.requestPermission &&
-        await DeviceOrientationEvent.requestPermission()!=='granted') throw Error()
+    if (DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission()
     window.addEventListener('deviceorientation',orient)
     setTimeout(()=>{if (!hasAngle) label.textContent='No sensor'},2000)
   } catch { label.textContent='No sensor' }
@@ -54,16 +53,18 @@ function stop() {
   hasAngle=false
   finder.classList.remove('live')
   $('welcome').hidden=false
-  $('status').hidden=level.hidden=torch.hidden=snap.disabled=true
+  $('status').hidden=level.hidden=torch.hidden=true
+  snap.disabled=false
+  snap.setAttribute('aria-label','Open camera')
   $('outline').removeAttribute('points')
   $('grid').style.transform=''
   level.querySelector('b').textContent='—°'
   level.style.color=''
-  start.firstChild.textContent='Open camera '
+  start.textContent='Tap to open camera'
 }
 start.onclick=async()=>{
   if (starting) return
-  starting=start.disabled=true
+  starting=start.disabled=snap.disabled=true
   sensor()
   try {
     const stream=await navigator.mediaDevices.getUserMedia({
@@ -77,16 +78,16 @@ start.onclick=async()=>{
     torch.hidden=!track.getCapabilities?.().torch
     torch.setAttribute('aria-pressed','false')
     finder.classList.add('live')
+    snap.setAttribute('aria-label','Take photo, requires 95 out of 100')
     $('welcome').hidden=true
     $('status').hidden=level.hidden=false
     timer=setInterval(inspect,180)
     inspect()
   } catch (e) {
     stop()
-    $('intro').textContent=e.name==='NotAllowedError'?
-      'Allow camera access in your browser settings, then try again.':
-      'Camera unavailable. Close other camera apps or try another browser.'
-    start.firstChild.textContent='Try again '
+    start.textContent=e.name==='NotAllowedError'?
+      'Allow camera access in settings. Tap to retry.':
+      'Camera unavailable. Tap to retry.'
   } finally { starting=start.disabled=false }
 }
 window.addEventListener('pagehide',stop)
@@ -124,11 +125,11 @@ function measure(source,rect) {
 }
 function inspect() {
   if (!track||saving||document.querySelector('dialog[open]')) return
-  snap.disabled=true
-  if (video.readyState>=2 && video.videoWidth && finder.clientHeight) snap.disabled=measure(video,crop())<95
+  snap.disabled=video.readyState<2 || !video.videoWidth || !finder.clientHeight || measure(video,crop())<95
 }
 snap.onclick=async()=>{
-  if (snap.disabled||!track||saving||video.readyState<2) return
+  if (!track) return start.click()
+  if (snap.disabled||saving||video.readyState<2) return
   saving=snap.disabled=true
   try {
     const rect=crop()

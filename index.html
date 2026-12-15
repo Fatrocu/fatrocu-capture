@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c0e10">
+<meta name="theme-color" content="#080808">
 <meta name="referrer" content="no-referrer">
 <title>Fatrocu Capture</title>
 <link rel="stylesheet" href="camera.css">
@@ -12,7 +12,7 @@
 <body>
 <main>
 <header>
-  <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 9V5Q2 2 5 2H9M19 2H23Q26 2 26 5V9M2 19V23Q2 26 5 26H9M19 26H23Q26 26 26 23V19M10 20V9H19M10 14H16"/></svg>Fatrocu <span>Capture</span></div>
+  <span class="brand">Capture</span>
   <button id="torch" aria-label="Flashlight" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M14 2 4 14H11L10 22 20 10H13Z"/></svg></button>
   <button id="info" aria-label="Capture tips"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11V16M12 7.5v.2"/></svg></button>
 </header>
@@ -22,30 +22,14 @@
   <svg id="overlay" preserveAspectRatio="none" aria-hidden="true"><polygon id="outline"/></svg>
   <button id="level" hidden aria-label="Enable angle sensor"><i></i><b>—°</b><i></i></button>
   <div id="welcome">
-    <svg class="sample" viewBox="0 0 220 192" aria-hidden="true">
-      <defs>
-        <linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#f9fff8"/><stop offset="1" stop-color="#a6b6b0"/></linearGradient>
-        <linearGradient id="light" x2="0" y2="1"><stop stop-color="#afff65" stop-opacity="0"/><stop offset="1" stop-color="#adff65" stop-opacity=".45"/></linearGradient>
-      </defs>
-      <g transform="rotate(-9 110 96)" stroke="none">
-        <path fill="url(#paper)" d="M62 13H158V178L150 172 142 178 134 172 126 178 118 172 110 178 102 172 94 178 86 172 78 178 70 172 62 178Z"/>
-        <path stroke="#3e4a43" stroke-width="4" d="M77 32H112M77 40H96M77 65H103M130 65H143M77 76H119M134 76H143M77 87H109M127 87H143M77 116H104M126 116H143"/>
-        <path stroke="#65736a" stroke-dasharray="2 3" d="M76 53H144M76 101H144"/>
-        <path stroke="#293531" stroke-width="16" stroke-dasharray="1 2 3 2 1 3 4 2" stroke-linecap="butt" d="M77 147H143"/>
-      </g>
-      <path stroke="var(--lime)" stroke-width="3" d="M17 58V36Q17 27 26 27H47M173 27H194Q203 27 203 36V58M17 134V156Q17 165 26 165H47M173 165H194Q203 165 203 156V134"/>
-      <path fill="url(#light)" stroke="none" d="M8 57H212V106H8Z"/>
-      <path stroke="var(--lime)" stroke-width="3" d="M8 106H212"/>
-    </svg>
-    <h1>Scan a document</h1>
-    <p id="intro">Allow camera access to get started.<br>Photos stay on this device.</p>
-    <button id="start">Enable camera <svg viewBox="0 0 24 24"><path d="M4 12H20M14 6L20 12 14 18"/></svg></button>
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button id="start">Tap to open camera</button>
   </div>
   <div id="status" hidden><strong id="score">0/100</strong><span id="hint">Fit the entire page</span></div>
 </section>
 <footer>
   <button id="gallery" aria-label="Open gallery"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="M4 18L9 13 12 16 16 11 21 16"/></svg></button>
-  <button id="snap" disabled aria-label="Take photo, requires 95 out of 100"></button>
+  <button id="snap" aria-label="Open camera"></button>
   <button id="toggle" aria-label="Perspective grid" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M8 3V21M16 3V21M3 8H21M3 16H21"/></svg></button>
 </footer>
 </main>
