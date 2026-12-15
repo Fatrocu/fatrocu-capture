@@ -10,7 +10,7 @@ button:active:enabled{transform:scale(.95)}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:23px;height:23px}
 header,footer,#level,#status{display:flex;align-items:center}
 header{padding:0 3% 0 6%;height:clamp(50px,7.8dvh,76px);flex:none}
-.brand{font-size:16px;font-weight:550;letter-spacing:-.55px;margin-right:auto}
+.brand{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:550;letter-spacing:-.55px;margin-right:auto}
 #torch[aria-pressed=true] svg{fill:white}
 #finder{flex:1;position:relative;isolation:isolate;overflow:hidden;min-height:0;perspective:680px;background:#151515}
 video,#overlay,#grid,#welcome{position:absolute;inset:0;width:100%;height:100%}
