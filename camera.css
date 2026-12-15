@@ -32,7 +32,9 @@ video{object-fit:cover}
 .frame i:nth-child(2){right:0;rotate:90deg}
 .frame i:nth-child(3){bottom:0;right:0;rotate:180deg}
 .frame i:last-child{bottom:0;rotate:270deg}
-#start{font-size:15px;letter-spacing:-.25px;color:#ddd;padding:16px;width:70%;border-radius:0}
+.controls{display:grid;justify-items:center;width:72%}
+#start{font-size:15px;letter-spacing:-.25px;color:#eee;padding:10px;border-radius:0}
+#native{font-size:14px;text-decoration:underline;text-underline-offset:4px;color:#bbb;border-radius:0}
 footer{flex:none;justify-content:space-between;padding:0 9%;height:clamp(100px,16dvh,150px)}
 #gallery,#toggle{width:46px;height:46px;background-size:cover;background-position:center;border-radius:10px}
 #toggle[aria-pressed=false]{opacity:.45}

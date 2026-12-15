@@ -46,7 +46,9 @@ async function sensor() {
 }
 level.onclick=sensor
 
-function stop(message='Tap to open camera') {
+let tryDefault=false
+function stop(message='Tap to open camera',useDefault=false) {
+  tryDefault=useDefault
   session++
   clearTimeout(startTimeout)
   start.disabled=false
@@ -73,18 +75,14 @@ start.onclick=async()=>{
   const id=++session
   start.disabled=snap.disabled=true
   start.textContent='Opening camera…'
-  startTimeout=setTimeout(()=>stop('Camera took too long. Tap to retry.'),20000)
+  const useDefault=tryDefault
+  startTimeout=setTimeout(()=>stop(useDefault?
+    'No live camera. Tap to retry the rear camera.':
+    'No preview. Tap to retry with the default camera.',!useDefault),10000)
   try {
-    const rear={ideal:'environment'}
-    let stream
-    try {
-      stream=await navigator.mediaDevices.getUserMedia({
-        audio:false,video:{facingMode:rear,width:{ideal:2560},height:{ideal:1920}}
-      })
-    } catch (error) {
-      if (id!==session || !['NotReadableError','OverconstrainedError','AbortError'].includes(error.name)) throw error
-      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:rear}})
-    }
+    const stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,video:useDefault?true:{facingMode:'environment'}
+    })
     // A late permission grant must not replace a newer camera session.
     if (id!==session||document.hidden) {
       stream.getTracks().forEach(t=>t.stop())
@@ -114,6 +112,10 @@ start.onclick=async()=>{
     inspect()
   } catch (e) {
     if (id!==session) return
+    if (!useDefault && ['NotReadableError','OverconstrainedError','AbortError','NotFoundError'].includes(e.name)) {
+      stop('Rear camera unavailable. Tap to retry with the default camera.',true)
+      return
+    }
     const messages={
       NotAllowedError:'Allow camera access in settings.',
       NotReadableError:'Camera busy. Close other camera apps.',
@@ -140,7 +142,7 @@ function crop() {
   const width=Math.min(w,Math.round(h*ratio)),height=Math.min(h,Math.round(w/ratio))
   return [Math.floor((w-width)/2),Math.floor((h-height)/2),width,height]
 }
-function measure(source,rect) {
+function evaluateImage(source,rect) {
   const scale=Math.min(1,480/Math.max(rect[2],rect[3]))
   const w=Math.round(rect[2]*scale),h=Math.round(rect[3]*scale)
   if (preview.width!==w||preview.height!==h) {preview.width=w;preview.height=h}
@@ -148,7 +150,11 @@ function measure(source,rect) {
   const rgba=ctx.getImageData(0,0,w,h).data
   const gray=new Uint8Array(w*h)
   for (let i=0;i<gray.length;i++) gray[i]=(rgba[i*4]+2*rgba[i*4+1]+rgba[i*4+2])>>2
-  const result=analyze(gray,w,h)
+  return analyze(gray,w,h)
+}
+function measure(source,rect) {
+  const result=evaluateImage(source,rect)
+  const {width:w,height:h}=preview
   $('overlay').setAttribute('viewBox','0 0 '+w+' '+h)
   $('outline').setAttribute('points',result.points.map(p=>p.x+','+p.y).join(' '))
   finder.style.setProperty('--quality',result.score>=95?'var(--lime)':result.score>=70?'#ffda68':'#ff827d')
@@ -174,5 +180,42 @@ snap.onclick=async()=>{
     finder.animate([{opacity:.35},{opacity:1}],180)
   } catch { window.alert('Photo not saved. Check browser storage and free space.') }
   finally { saving=false; inspect() }
+}
+const still=$('still')
+$('native').onclick=()=>{
+  stop()
+  still.click()
+}
+still.onchange=async()=>{
+  const file=still.files[0]
+  if (!file) return
+  still.value=''
+  const url=URL.createObjectURL(file)
+  start.disabled=snap.disabled=$('native').disabled=true
+  start.textContent='Checking photo…'
+  try {
+    const image=new Image()
+    image.src=url
+    await image.decode()
+    const w=image.naturalWidth,h=image.naturalHeight
+    const result=evaluateImage(image,[0,0,w,h])
+    if (result.score<95) {
+      start.textContent=result.score+'/100 · '+result.hint+'. Tap to open live preview.'
+      return
+    }
+    // Limit memory when a phone returns a full-resolution still.
+    const ratio=Math.min(1,3200/Math.max(w,h))
+    const canvas=document.createElement('canvas')
+    canvas.width=Math.round(w*ratio)
+    canvas.height=Math.round(h*ratio)
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
+    await save(canvas)
+    start.textContent=result.score+'/100 · Saved. Tap to open live preview.'
+  } catch {
+    start.textContent='Photo not saved. Check the image and free space. Tap to retry.'
+  } finally {
+    URL.revokeObjectURL(url)
+    start.disabled=snap.disabled=$('native').disabled=false
+  }
 }
 $('gallery').onclick=gallery

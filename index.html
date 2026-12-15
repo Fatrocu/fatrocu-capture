@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#080808">
 <meta name="referrer" content="no-referrer">
 <title>Fatrocu Capture</title>
-<link rel="stylesheet" href="camera.css?v=2">
-<script type="module" src="camera.js?v=2"></script>
+<link rel="stylesheet" href="camera.css?v=3">
+<script type="module" src="camera.js?v=3"></script>
 </head>
 <body>
 <main>
@@ -23,7 +23,11 @@
   <button id="level" hidden aria-label="Enable angle sensor"><i></i><b>—°</b><i></i></button>
   <div id="welcome">
     <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <button id="start" aria-live="polite">Tap to open camera</button>
+    <div class="controls">
+      <button id="start" aria-live="polite">Tap to open camera</button>
+      <button id="native">Use phone camera</button>
+      <input id="still" hidden type="file" accept="image/*" capture="environment">
+    </div>
   </div>
   <div id="status" hidden><strong id="score">0/100</strong><span id="hint">Fit the entire page</span></div>
 </section>
