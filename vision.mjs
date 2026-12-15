@@ -41,6 +41,23 @@ export function analyze(gray,w,h) {
   }
   const empty={score:0,points:[],hint:'Fit one page inside the frame'}
   if (!best) return empty
+  let candidate=locate(gray,w,h,threshold)
+  if (!candidate) {
+    // Ink may be darker than both paper and desk. Try separating the two lighter surfaces.
+    let rim=0,bright=255,above=0
+    for (let x=0;x<w;x++) rim+=gray[x]+gray[size-w+x]
+    for (let y=0;y<h;y++) rim+=gray[y*w]+gray[y*w+w-1]
+    rim/=2*(w+h)
+    while (bright>0 && (above+=hist[bright])<size*.08) bright--
+    const split=(rim+bright)/2
+    if (bright-rim>18 && split>threshold+10) candidate=locate(gray,w,h,split)
+  }
+  if (!candidate) return empty
+  return quality(gray,w,h,candidate)
+}
+
+function locate(gray,w,h,threshold) {
+  const size=w*h
   const seen=new Uint8Array(size),queue=new Int32Array(size)
   const left=new Int32Array(h),right=new Int32Array(h)
   let candidate=null
@@ -76,10 +93,14 @@ export function analyze(gray,w,h) {
     const turns=p.map((a,i)=>cross(a,p[(i+1)%4],p[(i+2)%4]))
     const area=(turns[0]+turns[2])/2
     if (area<size*.075 || tail/area<.48 || tail/area>1.12 ||
-        Math.min(...turns)<area*.45 || area<=candidate?.area) continue
+        Math.min(...turns)<area*.45 || area<=(candidate?.area??0)) continue
     candidate={points:p,area,top,bottom}
   }
-  if (!candidate) return empty
+  return candidate
+}
+
+function quality(gray,w,h,candidate) {
+  const size=w*h
   const {points,area,top,bottom}=candidate
   // Exclude the page edge. A sharp silhouette around a blank page is not text.
   let high=0,edges=0,strong=0,samples=0,brightness=0

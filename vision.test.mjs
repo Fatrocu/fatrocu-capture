@@ -28,3 +28,6 @@ const blurred=image.map((_,i)=>{
   return sum/81
 })
 assert.ok(analyze(blurred,w,h).score<95)
+// On a pale desk, ink can dominate the first histogram split.
+const pale=fixture().map(v=>v===35?192:v)
+assert.ok(analyze(pale,w,h).score>=95)
