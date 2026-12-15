@@ -39,7 +39,7 @@ export function analyze(gray,w,h) {
     const merit=count*(size-count)*contrast*contrast
     if (merit>best) { best=merit; threshold=i }
   }
-  const empty={score:0,points:[],hint:'Fit one page inside the frame'}
+  const empty={score:0,ready:false,points:[],hint:'Fit one page inside the frame'}
   if (!best) return empty
   let candidate=locate(gray,w,h,threshold)
   if (!candidate) {
@@ -134,5 +134,6 @@ function quality(gray,w,h,candidate) {
   ]
   const losses=measures.map(([value,weight])=>(1-value)*weight)
   const score=Math.round(100-losses.reduce((a,b)=>a+b))
-  return {points,score,hint:score>=95?'Ready to capture':measures[losses.indexOf(Math.max(...losses))][2]}
+  const ready=score>=85
+  return {points,score,ready,hint:ready?'Ready to capture':measures[losses.indexOf(Math.max(...losses))][2]}
 }

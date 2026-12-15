@@ -1,4 +1,4 @@
-import {analyze} from './vision.mjs'
+import {analyze} from './vision.mjs?v=4'
 import {gallery, save} from './gallery.js'
 
 const $=id=>document.getElementById(id)
@@ -102,13 +102,13 @@ start.onclick=async()=>{
     torch.hidden=!track.getCapabilities?.()?.torch
     torch.setAttribute('aria-pressed','false')
     finder.classList.add('live')
-    snap.setAttribute('aria-label','Take photo, requires 95 out of 100')
+    snap.setAttribute('aria-label','Take photo, requires 85 out of 100')
     $('welcome').hidden=true
     $('status').hidden=level.hidden=false
     // Keep sensor permission prompts separate from the camera prompt.
     if (window.DeviceOrientationEvent?.requestPermission) level.querySelector('b').textContent='Enable tilt'
     else sensor()
-    timer=setInterval(inspect,180)
+    timer=setInterval(inspect,500)
     inspect()
   } catch (e) {
     if (id!==session) return
@@ -157,14 +157,14 @@ function measure(source,rect) {
   const {width:w,height:h}=preview
   $('overlay').setAttribute('viewBox','0 0 '+w+' '+h)
   $('outline').setAttribute('points',result.points.map(p=>p.x+','+p.y).join(' '))
-  finder.style.setProperty('--quality',result.score>=95?'var(--lime)':result.score>=70?'#ffda68':'#ff827d')
+  finder.style.setProperty('--quality',result.ready?'var(--lime)':result.score>=70?'#ffda68':'#ff827d')
   $('score').textContent=result.score+'/100'
   $('hint').textContent=result.hint
-  return result.score
+  return result.ready
 }
 function inspect() {
   if (!track||saving||document.querySelector('dialog[open]')) return
-  snap.disabled=video.readyState<2 || !video.videoWidth || !finder.clientHeight || measure(video,crop())<95
+  snap.disabled=video.readyState<2 || !video.videoWidth || !finder.clientHeight || !measure(video,crop())
 }
 snap.onclick=async()=>{
   if (!track) return start.click()
@@ -175,7 +175,7 @@ snap.onclick=async()=>{
     const canvas=document.createElement('canvas')
     canvas.width=rect[2];canvas.height=rect[3]
     canvas.getContext('2d').drawImage(video,...rect,0,0,canvas.width,canvas.height)
-    if (measure(canvas,[0,0,canvas.width,canvas.height])<95) return
+    if (!measure(canvas,[0,0,canvas.width,canvas.height])) return
     await save(canvas)
     finder.animate([{opacity:.35},{opacity:1}],180)
   } catch { window.alert('Photo not saved. Check browser storage and free space.') }
@@ -199,7 +199,7 @@ still.onchange=async()=>{
     await image.decode()
     const w=image.naturalWidth,h=image.naturalHeight
     const result=evaluateImage(image,[0,0,w,h])
-    if (result.score<95) {
+    if (!result.ready) {
       start.textContent=result.score+'/100 · '+result.hint+'. Tap to open live preview.'
       return
     }

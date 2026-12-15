@@ -18,7 +18,7 @@ for (const opts of [{},{skew:.12}]) {
   assert.ok(r.score>=95)
 }
 for (const opts of [{x:0},{blank:true},{ink:210},{width:60,height:110}]) {
-  assert.ok(check(opts).score<95)
+  assert.equal(check(opts).ready,false)
 }
 assert.equal(analyze(new Uint8Array(w*h),w,h).score,0)
 const image=fixture()
@@ -27,7 +27,14 @@ const blurred=image.map((_,i)=>{
   for(let y=-4;y<=4;y++) for(let x=-4;x<=4;x++) sum+=image[i+y*w+x]||35
   return sum/81
 })
-assert.ok(analyze(blurred,w,h).score<95)
+assert.equal(analyze(blurred,w,h).ready,false)
 // On a pale desk, ink can dominate the first histogram split.
 const pale=fixture().map(v=>v===35?192:v)
 assert.ok(analyze(pale,w,h).score>=95)
+
+for (const [width,score,ready] of [[83,84,false],[84,85,true]]) {
+  const result=check({width,height:140})
+  assert.equal(result.score,score)
+  assert.equal(result.ready,ready)
+  assert.equal(result.hint==='Ready to capture',ready)
+}
