@@ -7,7 +7,7 @@ const finder=$('finder')
 const start=$('start'),snap=$('snap'),level=$('level'),torch=$('torch')
 const preview=document.createElement('canvas')
 const ctx=preview.getContext('2d',{willReadFrequently:true})
-let track,timer,starting=false,saving=false,hasAngle=false
+let track,timer,startTimeout,session=0,saving=false,hasAngle=false
 
 $('info').onclick=()=>$('tips').showModal()
 $('tips').querySelector('button').onclick=()=>$('tips').close()
@@ -33,19 +33,25 @@ function orient({beta,gamma}) {
   level.querySelector('b').textContent=angle.toFixed(1)+'°'
 }
 async function sensor() {
+  const id=session
   if (hasAngle) return
   const label=level.querySelector('b')
   try {
     if (!window.DeviceOrientationEvent) throw Error()
     if (DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission()
+    if (id!==session) return
     window.addEventListener('deviceorientation',orient)
-    setTimeout(()=>{if (!hasAngle) label.textContent='No sensor'},2000)
+    setTimeout(()=>{if (id===session&&!hasAngle) label.textContent='No sensor'},2000)
   } catch { label.textContent='No sensor' }
 }
 level.onclick=sensor
 
-function stop() {
+function stop(message='Tap to open camera') {
+  session++
+  clearTimeout(startTimeout)
+  start.disabled=false
   clearInterval(timer)
+  if (track) track.onended=null
   track=null
   video.srcObject?.getTracks().forEach(t=>t.stop())
   video.srcObject=null
@@ -60,37 +66,64 @@ function stop() {
   $('grid').style.transform=''
   level.querySelector('b').textContent='—°'
   level.style.color=''
-  start.textContent='Tap to open camera'
+  start.textContent=message
 }
 start.onclick=async()=>{
-  if (starting) return
-  starting=start.disabled=snap.disabled=true
-  sensor()
+  if (start.disabled||track) return
+  const id=++session
+  start.disabled=snap.disabled=true
+  start.textContent='Opening camera…'
+  startTimeout=setTimeout(()=>stop('Camera took too long. Tap to retry.'),20000)
   try {
-    const stream=await navigator.mediaDevices.getUserMedia({
-      audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}}
-    })
-    video.srcObject=stream
+    const rear={ideal:'environment'}
+    let stream
+    try {
+      stream=await navigator.mediaDevices.getUserMedia({
+        audio:false,video:{facingMode:rear,width:{ideal:2560},height:{ideal:1920}}
+      })
+    } catch (error) {
+      if (id!==session || !['NotReadableError','OverconstrainedError','AbortError'].includes(error.name)) throw error
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:rear}})
+    }
+    // A late permission grant must not replace a newer camera session.
+    if (id!==session||document.hidden) {
+      stream.getTracks().forEach(t=>t.stop())
+      if (id===session) stop()
+      return
+    }
+    clearTimeout(startTimeout)
+    startTimeout=setTimeout(()=>stop('Preview timed out. Tap to retry.'),8000)
     track=stream.getVideoTracks()[0]
-    track.onended=stop
+    track.onended=()=>stop('Camera disconnected. Tap to retry.')
+    video.muted=true
+    video.srcObject=stream
+    start.textContent='Starting preview…'
     await video.play()
-    if (document.hidden||!track) return stop()
-    torch.hidden=!track.getCapabilities?.().torch
+    if (id!==session) return
+    clearTimeout(startTimeout)
+    torch.hidden=!track.getCapabilities?.()?.torch
     torch.setAttribute('aria-pressed','false')
     finder.classList.add('live')
     snap.setAttribute('aria-label','Take photo, requires 95 out of 100')
     $('welcome').hidden=true
     $('status').hidden=level.hidden=false
+    // Keep sensor permission prompts separate from the camera prompt.
+    if (window.DeviceOrientationEvent?.requestPermission) level.querySelector('b').textContent='Enable tilt'
+    else sensor()
     timer=setInterval(inspect,180)
     inspect()
   } catch (e) {
-    stop()
-    start.textContent=e.name==='NotAllowedError'?
-      'Allow camera access in settings. Tap to retry.':
-      'Camera unavailable. Tap to retry.'
-  } finally { starting=start.disabled=false }
+    if (id!==session) return
+    const messages={
+      NotAllowedError:'Allow camera access in settings.',
+      NotReadableError:'Camera busy. Close other camera apps.',
+      NotFoundError:'No camera found.',
+      AbortError:'Camera start interrupted.'
+    }
+    stop((messages[e.name]||'Camera unavailable ('+e.name+').')+' Tap to retry.')
+  }
 }
-window.addEventListener('pagehide',stop)
+window.addEventListener('pagehide',()=>stop())
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&track) stop()})
 torch.onclick=async()=>{
   const on=torch.getAttribute('aria-pressed')!=='true'

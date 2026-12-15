@@ -13,7 +13,7 @@ No server, analytics, model downloads or cloud processing.
 
 ## Using Capture
 
-Open [Capture](https://fatrocu.github.io/fatrocu-capture/) in a phone browser. Tap the white shutter or the center of the viewfinder and allow camera and orientation access. If access to orientation is unavailable you can still take photos. The grid toggle sits at bottom right. A flashlight control appears on supported cameras.
+Open [Capture](https://fatrocu.github.io/fatrocu-capture/) in a phone browser. Tap the white shutter or the center of the viewfinder and allow camera access. If the preview shows **Enable tilt**, tap it to grant orientation access separately. If access to orientation is unavailable you can still take photos. The grid toggle sits at bottom right. A flashlight control appears on supported cameras.
 
 Place a single document against a contrasting surface with some margin. The outline follows the largest paper-like region. Hold the phone parallel to a tabletop with the rear camera pointing down. The level turns green within 1° of the target, yellow within 8° and red beyond. It measures phone orientation relative to gravity and assumes a horizontal surface.
 
